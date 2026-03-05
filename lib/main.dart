@@ -1,61 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-  Database? _database;
-
-  Future<Database> get database async {
-    if (_database != null) return _database!;
-    _database = await _initDb();
-    return _database!;
-  }
-
-  Future<Database> _initDb() async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'checkout.db');
-    return openDatabase(
-      path,
-      version: 1,
-      onCreate: (db, version) async {
-        await db.execute('''
-          CREATE TABLE card(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            number TEXT,
-            valid_until TEXT,
-            cvv TEXT,
-            holder TEXT
-          )
-        ''');
-      },
-    );
-  }
-
-  Future<void> saveCard() async {
-    final db = await database;
-    await db.delete('card'); // Only one card stored
-    await db.insert('card', {
-      'number': _numberController.text,
-      'valid_until': _validUntilController.text,
-      'cvv': _cvvController.text,
-      'holder': _holderController.text,
-    });
-  }
-
-  Future<void> loadCard() async {
-    final db = await database;
-    final List<Map<String, dynamic>> maps = await db.query('card');
-    if (maps.isNotEmpty) {
-      final card = maps.first;
-      _numberController.text = card['number'] ?? '';
-      _validUntilController.text = card['valid_until'] ?? '';
-      _cvvController.text = card['cvv'] ?? '';
-      _holderController.text = card['holder'] ?? '';
-    }
-  }
-  @override
-  void initState() {
-    super.initState();
-    loadCard();
-  }
 
 void main() {
   runApp(const CheckoutApp());
