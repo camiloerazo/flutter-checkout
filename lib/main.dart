@@ -103,108 +103,159 @@ class _CheckoutViewState extends State<CheckoutView> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Checkout'),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+Widget build(BuildContext context) {
+  return Scaffold(
+    backgroundColor: const Color(0xFFF5F6FA),
+    body: SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Credit card image
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16.0),
-              child: Image.network(
-                'https://img.icons8.com/color/480/000000/bank-card-back-side.png',
-                height: 180,
+            const Text(
+              "Payment Details",
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.5,
               ),
             ),
+            const SizedBox(height: 24),
+
+            // CARD PREVIEW
+            Container(
+              height: 200,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF1E1E2C), Color(0xFF2C2C3E)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Spacer(),
+                  Text(
+                    _numberController.text.isEmpty
+                        ? "•••• •••• •••• ••••"
+                        : _numberController.text,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _holderController.text.isEmpty
+                            ? "CARD HOLDER"
+                            : _holderController.text.toUpperCase(),
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Text(
+                        _validUntilController.text.isEmpty
+                            ? "MM/YY"
+                            : _validUntilController.text,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 40),
+
             Form(
               key: _formKey,
               child: Column(
                 children: [
-                  TextFormField(
+                  _modernInput(
                     controller: _numberController,
+                    label: "Card Number",
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Card Number',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter card number';
-                      }
-                      return null;
-                    },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
+
                   Row(
                     children: [
                       Expanded(
-                        child: TextFormField(
+                        child: _modernInput(
                           controller: _validUntilController,
+                          label: "Expiry",
                           keyboardType: TextInputType.datetime,
-                          decoration: const InputDecoration(
-                            labelText: 'Valid Until',
-                            hintText: 'MM/YY',
-                            border: OutlineInputBorder(),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Enter expiry';
-                            }
-                            return null;
-                          },
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 20),
                       Expanded(
-                        child: TextFormField(
+                        child: _modernInput(
                           controller: _cvvController,
+                          label: "CVV",
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'CVV',
-                            border: OutlineInputBorder(),
-                          ),
-                          obscureText: true,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Enter CVV';
-                            }
-                            return null;
-                          },
+                          obscure: true,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  TextFormField(
+
+                  const SizedBox(height: 20),
+
+                  _modernInput(
                     controller: _holderController,
-                    decoration: const InputDecoration(
-                      labelText: 'Card Holder',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Enter card holder';
-                      }
-                      return null;
-                    },
+                    label: "Card Holder",
                   ),
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: () async {
-                      if (_formKey.currentState!.validate()) {
-                        await saveCard();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Card saved locally!')),
-                        );
-                      }
-                    },
-                    child: const Text('Save'),
+
+                  const SizedBox(height: 40),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 55,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.black,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        elevation: 0,
+                      ),
+                      onPressed: () async {
+                        if (_formKey.currentState!.validate()) {
+                          await saveCard();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Card saved locally!'),
+                            ),
+                          );
+                        }
+                      },
+                      child: const Text(
+                        "Save Card",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -212,6 +263,39 @@ class _CheckoutViewState extends State<CheckoutView> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+} 
+Widget _modernInput({
+  required TextEditingController controller,
+  required String label,
+  TextInputType keyboardType = TextInputType.text,
+  bool obscure = false,
+}) {
+  return TextFormField(
+    controller: controller,
+    keyboardType: keyboardType,
+    obscureText: obscure,
+    decoration: InputDecoration(
+      labelText: label,
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: BorderSide.none,
+      ),
+    ),
+    validator: (value) {
+      if (value == null || value.isEmpty) {
+        return 'Required field';
+      }
+      return null;
+    },
+    onChanged: (_) {
+      setState(() {});
+    },
+  );
+}
 }
